@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Возврат в TikTok Auto...</title>
+  <style>
+    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:#0f1115; color:#f4f6fa; display:flex; align-items:center; justify-content:center; min-height:100vh; padding:20px; box-sizing:border-box; }
+    .card { max-width:460px; width:100%; background:#181b22; border:1px solid #2b303b; border-radius:16px; padding:28px; text-align:center; }
+    h1 { font-size:22px; margin:0 0 12px; }
+    p { color:#9aa3b2; font-size:14px; line-height:1.5; }
+    .btn { display:inline-block; margin-top:18px; padding:12px 22px; border-radius:12px; background:#fe2c55; color:#fff; text-decoration:none; font-weight:600; }
+    .err { color:#ef4444; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1 id="title">Возвращаем в TikTok Auto…</h1>
+    <p id="status">Если приложение не открылось автоматически, нажми кнопку ниже.</p>
+    <a id="openBtn" class="btn" href="tiktokauto://oauth/callback">Открыть TikTok Auto</a>
+  </div>
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var deepLink = 'tiktokauto://oauth/callback';
+      if (params.toString()) {
+        deepLink += '?' + params.toString();
+      }
+      var btn = document.getElementById('openBtn');
+      btn.href = deepLink;
+
+      var error = params.get('error');
+      var code = params.get('code');
+      var title = document.getElementById('title');
+      var status = document.getElementById('status');
+
+      if (error) {
+        title.textContent = 'Авторизация отменена';
+        title.className = 'err';
+        status.textContent = params.get('error_description') || error;
+      } else if (code) {
+        status.textContent = 'Код авторизации получен! Перенаправляем обратно в приложение…';
+      } else {
+        status.textContent = 'Открой эту страницу через кнопку «TikTok OAuth» внутри приложения TikTok Auto.';
+      }
+
+      if (code || error) {
+        setTimeout(function () {
+          window.location.href = deepLink;
+        }, 250);
+      }
+    })();
+  </script>
+</body>
+</html>
